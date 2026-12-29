@@ -38345,11 +38345,103 @@ const n5 = 1,
     content_type: c5,
     created_at: u5,
   },
-  d5 = () =>
-    v.jsxs("main", {
+  d5 = () => {
+    const [t, e] = b.useState(!1),
+      [n, r] = b.useState(!1),
+      s = b.useRef(null),
+      i = b.useRef(!1),
+      o = b.useRef(0);
+    b.useEffect(() => {
+      if (!t) return;
+      const c = () => {
+        i.current = !0;
+      };
+      window.addEventListener("wheel", c, { passive: !0 }),
+        window.addEventListener("touchstart", c, { passive: !0 });
+      const u = window.setTimeout(() => {
+        i.current || r(!0);
+      }, 5600);
+      return () => {
+        window.clearTimeout(u),
+          window.removeEventListener("wheel", c),
+          window.removeEventListener("touchstart", c);
+      };
+    }, [t]),
+      b.useEffect(() => {
+        if (!n) return;
+        const c = document.documentElement;
+        c.style.scrollBehavior = "auto";
+        o.current = window.scrollY;
+        let u = null,
+          d = !0;
+        const f = (g) => {
+            if (!d) return;
+            u === null && (u = g);
+            const y = Math.min((g - u) / 1e3, 0.05);
+            u = g;
+            const k = Math.max(0, c.scrollHeight - window.innerHeight);
+            if (o.current >= k - 1) {
+              r(!1);
+              return;
+            }
+            (o.current = Math.min(k, o.current + 45 * y)),
+              window.scrollTo(0, o.current),
+              o.current >= k - 1
+                ? r(!1)
+                : (s.current = window.requestAnimationFrame(f));
+          },
+          h = (g) => {
+            (g.target instanceof Element &&
+              g.target.closest("[data-autoscroll-toggle]")) ||
+              r(!1);
+          },
+          p = (g) => {
+            [
+              "ArrowDown",
+              "ArrowUp",
+              "PageDown",
+              "PageUp",
+              "Home",
+              "End",
+              " ",
+            ].includes(g.key) && r(!1);
+          };
+        return (
+          window.addEventListener("wheel", h, { passive: !0 }),
+          window.addEventListener("touchstart", h, { passive: !0 }),
+          window.addEventListener("pointerdown", h, { passive: !0 }),
+          window.addEventListener("keydown", p),
+          (s.current = window.requestAnimationFrame(f)),
+          () => {
+            (d = !1),
+              (c.style.scrollBehavior = ""),
+              s.current !== null && window.cancelAnimationFrame(s.current),
+              window.removeEventListener("wheel", h),
+              window.removeEventListener("touchstart", h),
+              window.removeEventListener("pointerdown", h),
+              window.removeEventListener("keydown", p);
+          }
+        );
+      }, [n]);
+    const a = () => {
+      if (n) {
+        r(!1);
+        return;
+      }
+      const c = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      window.scrollY >= c - 2 &&
+        ((document.documentElement.style.scrollBehavior = "auto"),
+        window.scrollTo(0, 0)),
+        (i.current = !0),
+        r(!0);
+    };
+    return v.jsxs("main", {
       className: "bg-transparent",
       children: [
-        v.jsx(S$, {}),
+        v.jsx(S$, { onStart: () => e(!0) }),
         v.jsx(E$, { targetDate: Tn.date }),
         v.jsx("img", {
           src: YE.url,
@@ -38368,8 +38460,58 @@ const n5 = 1,
         v.jsx(f4, {}),
         v.jsx(NU, {}),
         v.jsx(HU, { name1: Tn.name1, name2: Tn.name2, date: Tn.date }),
+        t &&
+          v.jsx("div", {
+            className: "autoscroll-overlay",
+            children: v.jsx("button", {
+              type: "button",
+              "data-autoscroll-toggle": "true",
+              onClick: a,
+              "aria-label": n
+                ? "إيقاف التمرير التلقائي"
+                : "تشغيل التمرير التلقائي",
+              className: "autoscroll-toggle-btn",
+              children: n
+                ? v.jsxs("svg", {
+                    viewBox: "0 0 24 24",
+                    fill: "currentColor",
+                    className: "h-4 w-4",
+                    "aria-hidden": !0,
+                    children: [
+                      v.jsx("rect", {
+                        x: "6",
+                        y: "5",
+                        width: "4",
+                        height: "14",
+                        rx: "1",
+                      }),
+                      v.jsx("rect", {
+                        x: "14",
+                        y: "5",
+                        width: "4",
+                        height: "14",
+                        rx: "1",
+                      }),
+                    ],
+                  })
+                : v.jsx("svg", {
+                    viewBox: "0 0 24 24",
+                    fill: "none",
+                    stroke: "currentColor",
+                    strokeWidth: "2",
+                    strokeLinecap: "round",
+                    strokeLinejoin: "round",
+                    className: "h-4 w-4",
+                    "aria-hidden": !0,
+                    children: v.jsx("path", {
+                      d: "M12 5v14m0 0-5-5m5 5 5-5",
+                    }),
+                  }),
+            }),
+          }),
       ],
-    }),
+    });
+  },
   h5 = () => {
     const t = Um(),
       [e, n] = b.useState(""),
